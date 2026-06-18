@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Airport Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap');
+
+  :root {
+    --bg:        #0d0f14;
+    --surface:   #151820;
+    --surface2:  #1c2030;
+    --border:    #2a2f3f;
+    --accent:    #4f8ef7;
+    --accent2:   #7c3aed;
+    --green:     #22c55e;
+    --red:       #ef4444;
+    --yellow:    #f59e0b;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --mono:      'IBM Plex Mono', monospace;
+    --sans:      'IBM Plex Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /*header*/
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 60px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--muted); }
+  header .tagline {
+    font-size: 12px;
+    color: var(--muted);
+    border-left: 1px solid var(--border);
+    padding-left: 16px;
+    margin-left: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /*layout*/
+  .shell {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /*sidebar nav*/
+  nav {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  nav .section-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 16px 20px 6px;
+    font-family: var(--mono);
+  }
+  nav button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 9px 20px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  nav button:hover { color: var(--text); background: var(--surface2); }
+  nav button.active {
+    color: var(--accent);
+    background: rgba(79,142,247,0.08);
+    border-left-color: var(--accent);
+  }
+  nav button .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  /*main panel*/
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /*page title*/
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .page-title .icon { font-size: 24px; }
+  .page-subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /*card*/
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /*form grid*/
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    align-items: end;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+  }
+  input, select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  /*buttons*/
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    border-radius: 6px;
+    border: none;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    height: 38px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #3b78e0; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-success {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-success:hover { background: #16a34a; }
+
+  /*results*/
+  .results-area { margin-top: 20px; }
+  .results-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  /*table*/
+  .result-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    padding: 10px 14px;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  /*status badges*/
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .badge-blue   { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .badge-green  { background: rgba(34,197,94,0.15);  color: var(--green);  }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .badge-red    { background: rgba(239,68,68,0.15);  color: var(--red);    }
+
+  /*status bar*/
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .status-bar.success { background: rgba(34,197,94,0.1);  border: 1px solid rgba(34,197,94,0.3);  color: var(--green);  }
+  .status-bar.error   { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.3);  color: var(--red);    }
+  .status-bar.info    { background: rgba(79,142,247,0.1); border: 1px solid rgba(79,142,247,0.3); color: var(--accent); }
+  .status-bar.loading { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--yellow); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+  .empty-state .big { font-size: 32px; margin-bottom: 10px; }
+
+  /*page visibility*/
+  .page { display: none; }
+  .page.active { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Flight result cards ── */
+  .flight-results-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+  }
+
+  .flight-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .flight-card:hover { border-color: var(--accent); }
+
+  .flight-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+  .flight-type-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .badge-direct {
+    background: rgba(34,197,94,0.15);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.3);
+  }
+  .badge-connecting {
+    background: rgba(245,158,11,0.15);
+    color: var(--yellow);
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+  .flight-card-header-info {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .flight-legs {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .leg-row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto auto auto;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .leg-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .leg-airline {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .leg-airline-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+
+  .leg-route {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .leg-airport {
+    text-align: center;
+  }
+  .leg-airport-code {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+  .leg-airport-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .leg-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    flex: 1;
+    min-width: 60px;
+  }
+  .leg-arrow-line {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    position: relative;
+  }
+  .leg-arrow-line::after {
+    content: '▶';
+    position: absolute;
+    right: -6px;
+    top: -7px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .leg-arrow-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+
+  .leg-date-col {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .leg-divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 0;
+  }
+
+  .connecting-stop-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--yellow);
+    padding: 4px 0;
+  }
+  .connecting-stop-label::before,
+  .connecting-stop-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(245,158,11,0.2);
+  }
+
+  .no-flights {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .no-flights .big { font-size: 36px; margin-bottom: 12px; }
+
+  /*spinner*/
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✈ AMS<span>://</span>v1</div>
+  <div class="tagline">Airport Management System</div>
+</header>
+
+<div class="shell">
+
+  <!-- sidebar -->
+  <nav>
+    <div class="section-label">Flights</div>
+    <button class="active" onclick="showPage('trip')" id="nav-trip">
+      <span class="icon">🔍</span> Flight Search
+    </button>
+    <button onclick="showPage('flight')" id="nav-flight">
+      <span class="icon">📋</span> Flight Lookup
+    </button>
+
+    <div class="section-label">Operations</div>
+    <button onclick="showPage('utilization')" id="nav-utilization">
+      <span class="icon">📊</span> Aircraft Report
+    </button>
+    <button onclick="showPage('availability')" id="nav-availability">
+      <span class="icon">💺</span> Seat Availability
+    </button>
+
+    <div class="section-label">Passengers</div>
+    <button onclick="showPage('book')" id="nav-book">
+      <span class="icon">🎫</span> Book a Seat
+    </button>
+    <button onclick="showPage('itinerary')" id="nav-itinerary">
+      <span class="icon">🧳</span> My Itinerary
+    </button>
+  </nav>
+
+  <!-- main -->
+  <main>
+
+    <!--FLIGHT SEARCH-->
+    <div class="page active" id="page-trip">
+      <div>
+        <div class="page-title"><span class="icon">🔍</span> Flight Search</div>
+        <div class="page-subtitle">Find direct and connecting flights between two airports.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Search Parameters</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Origin Airport Code</label>
+            <input id="trip-origin" type="text" placeholder="e.g. DFW" maxlength="4"/>
+          </div>
+          <div class="form-group">
+            <label>Destination Airport Code</label>
+            <input id="trip-dest" type="text" placeholder="e.g. SFO" maxlength="4"/>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input id="trip-date" type="date"/>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="doTrip()" id="btn-trip">
+              <span class="icon">🔍</span> Search Flights
+            </button>
+          </div>
+        </div>
+        <div id="trip-status"></div>
+        <div class="results-area" id="trip-results"></div>
+      </div>
+    </div>
+
+    <!--FLIGHT LOOKUP-->
+    <div class="page" id="page-flight">
+      <div>
+        <div class="page-title"><span class="icon">📋</span> Flight Lookup</div>
+        <div class="page-subtitle">Look up all details for a specific flight number.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Search Parameters</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Flight Number</label>
+            <input id="flight-number" type="text" placeholder="e.g. AA1049 or 1049"/>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input id="flight-date" type="date"/>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="doFlight()" id="btn-flight">
+              <span class="icon">📋</span> Lookup Flight
+            </button>
+          </div>
+        </div>
+        <div id="flight-status"></div>
+        <div class="results-area" id="flight-results"></div>
+      </div>
+    </div>
+
+    <!--AIRCRAFT UTILIZATION-->
+    <div class="page" id="page-utilization">
+      <div>
+        <div class="page-title"><span class="icon">📊</span> Aircraft Utilization Report</div>
+        <div class="page-subtitle">View flight assignments per aircraft over a date range.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Date Range</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input id="util-start" type="date"/>
+          </div>
+          <div class="form-group">
+            <label>End Date</label>
+            <input id="util-end" type="date"/>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="doUtilization()" id="btn-util">
+              <span class="icon">📊</span> Generate Report
+            </button>
+          </div>
+        </div>
+        <div id="util-status"></div>
+        <div class="results-area" id="util-results"></div>
+      </div>
+    </div>
+
+    <!--SEAT AVAILABILITY-->
+    <div class="page" id="page-availability">
+      <div>
+        <div class="page-title"><span class="icon">💺</span> Seat Availability</div>
+        <div class="page-subtitle">Check remaining seats on a specific flight leg and date.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Flight Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Flight Number</label>
+            <input id="avail-flight" type="text" placeholder="e.g. 1049"/>
+          </div>
+          <div class="form-group">
+            <label>Leg Number</label>
+            <input id="avail-leg" type="number" placeholder="e.g. 1" min="1"/>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input id="avail-date" type="date"/>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="doAvailability()" id="btn-avail">
+              <span class="icon">💺</span> Check Seats
+            </button>
+          </div>
+        </div>
+        <div id="avail-status"></div>
+        <div class="results-area" id="avail-results"></div>
+      </div>
+    </div>
+
+    <!--BOOK A SEAT-->
+    <div class="page" id="page-book">
+      <div>
+        <div class="page-title"><span class="icon">🎫</span> Book a Seat</div>
+        <div class="page-subtitle">Reserve a seat on a flight for a customer.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Customer Info</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Customer Name</label>
+            <input id="book-name" type="text" placeholder="Full name"/>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input id="book-phone" type="text" placeholder="e.g. 555-0100"/>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Flight Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Flight Number</label>
+            <input id="book-flight" type="text" placeholder="e.g. 1049"/>
+          </div>
+          <div class="form-group">
+            <label>Leg Number</label>
+            <input id="book-leg" type="number" placeholder="e.g. 1" min="1"/>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input id="book-date" type="date"/>
+          </div>
+          <div class="form-group">
+            <label>Seat Number</label>
+            <input id="book-seat" type="text" placeholder="e.g. 12A"/>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-success" onclick="doBook()" id="btn-book">
+            <span class="icon">🎫</span> Confirm Booking
+          </button>
+        </div>
+        <div id="book-status"></div>
+      </div>
+    </div>
+
+    <!--PASSENGER ITINERARY-->
+    <div class="page" id="page-itinerary">
+      <div>
+        <div class="page-title"><span class="icon">🧳</span> Passenger Itinerary</div>
+        <div class="page-subtitle">Retrieve all bookings for a customer by name or ID.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Lookup</div>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: 1/3">
+            <label>Customer Name or ID</label>
+            <input id="itin-lookup" type="text" placeholder="e.g. Alice  or  42"/>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="doItinerary()" id="btn-itin">
+              <span class="icon">🧳</span> Retrieve Itinerary
+            </button>
+          </div>
+        </div>
+        <div id="itin-status"></div>
+        <div class="results-area" id="itin-results"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+//navigation
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+}
+
+//helpers
+function setStatus(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!msg) { el.innerHTML = ''; return; }
+  const icons = { success:'✅', error:'❌', info:'ℹ️', loading:'⏳' };
+  el.innerHTML = `<div class="status-bar ${type}">${icons[type] || ''} ${msg}</div>`;
+}
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (loading) {
+    btn._orig = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner"></span> Loading…';
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn._orig;
+    btn.disabled = false;
+  }
+}
+
+function renderTables(containerId, resultSets) {
+  const container = document.getElementById(containerId);
+  if (!resultSets || resultSets.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="big">🔍</div>No results found.</div>`;
+    return;
+  }
+  let html = '';
+  resultSets.forEach((rows, i) => {
+    if (resultSets.length > 1) html += `<div class="results-label">Result Set ${i+1}</div>`;
+    if (!rows.length) { html += `<div class="empty-state">No rows.</div>`; return; }
+    const keys = Object.keys(rows[0]);
+    html += `<div class="result-table-wrap"><table><thead><tr>`;
+    keys.forEach(k => { html += `<th>${k}</th>`; });
+    html += `</tr></thead><tbody>`;
+    rows.forEach(row => {
+      html += `<tr>`;
+      keys.forEach(k => {
+        let val = row[k] === null ? '<span style="color:var(--muted)">—</span>' : row[k];
+        html += `<td>${val}</td>`;
+      });
+      html += `</tr>`;
+    });
+    html += `</tbody></table></div>`;
+  });
+  container.innerHTML = html;
+}
+
+async function apiPost(endpoint, body) {
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+
+
+async function doTrip() {
+  const origin = document.getElementById('trip-origin').value.trim().toUpperCase();
+  const dest   = document.getElementById('trip-dest').value.trim().toUpperCase();
+  const date   = document.getElementById('trip-date').value;
+  if (!origin || !dest) { setStatus('trip-status','error','Enter both airport codes.'); return; }
+  if (!date) { setStatus('trip-status','error','Please select a date.'); return; }
+  setLoading('btn-trip', true);
+  setStatus('trip-status','loading','Searching flights…');
+  document.getElementById('trip-results').innerHTML = '';
+  const data = await apiPost('/api/trip', {origin, dest, date});
+  setLoading('btn-trip', false);
+  if (data.error) { setStatus('trip-status','error', data.error); return; }
+  renderTripResults('trip-results', data.result_sets, origin, dest, date);
+}
+
+function fmtTime(val) {
+  if (!val) return '—';
+  // timedelta strings come as "H:MM:SS" or "HH:MM:SS"
+  const parts = String(val).split(':');
+  if (parts.length < 2) return val;
+  let h = parseInt(parts[0], 10);
+  const m = parts[1].padStart(2,'0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${ampm}`;
+}
+
+function fmtDate(val) {
+  if (!val) return '—';
+  // Accept "YYYY-MM-DD" or Date
+  const d = new Date(val + 'T00:00:00');
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+}
+
+function renderTripResults(containerId, resultSets, origin, dest, date) {
+  const container = document.getElementById(containerId);
+
+  if (!resultSets || resultSets.length === 0 || resultSets.every(rs => !rs.length)) {
+    container.innerHTML = `<div class="no-flights"><div class="big">✈️</div>No flights found for ${origin} → ${dest} on ${fmtDate(date)}.</div>`;
+    setStatus('trip-status','info',`No results for ${origin} → ${dest} on ${fmtDate(date)}`);
+    return;
+  }
+
+  // Result set 0 = direct flights, result set 1 = connecting flights
+  // Each row is expected to have: Airline, Flight_Number (or Number), Date (or Instance_Date),
+  // Dep_Time (or Departure_Time), Arr_Time (or Arrival_Time), and for connecting:
+  // leg info, connecting airport, etc.
+  // We normalise column names case-insensitively.
+  function col(row, ...candidates) {
+    for (const c of candidates) {
+      const found = Object.keys(row).find(k => k.toLowerCase() === c.toLowerCase());
+      if (found !== undefined && row[found] !== null && row[found] !== undefined) return row[found];
+    }
+    return null;
+  }
+
+  let html = '<div class="flight-results-grid">';
+  let totalCount = 0;
+
+  //Direct flights (result set 0)
+  const directs = resultSets[0] || [];
+  directs.forEach(row => {
+    totalCount++;
+    const airline    = col(row,'Airline','airline','carrier') || '—';
+    const flightNum  = col(row,'Flight_Number','Number','flight_number','number') || '—';
+    const flightDate = col(row,'Date','Instance_Date','instance_date','flight_date') || date;
+    const dep        = col(row,'Dep_Time','Departure_Time','departure_time','dep_time','departs') || '';
+    const arr        = col(row,'Arr_Time','Arrival_Time','arrival_time','arr_time','arrives') || '';
+    const fromCode   = col(row,'Origin','origin','from','dep_airport') || origin;
+    const toCode     = col(row,'Destination','destination','to','arr_airport') || dest;
+
+    html += `
+    <div class="flight-card">
+      <div class="flight-card-header">
+        <span class="flight-type-badge badge-direct">✈ Direct</span>
+        <span class="flight-card-header-info">${airline} · Flight ${flightNum} · ${fmtDate(flightDate)}</span>
+      </div>
+      <div class="flight-legs">
+        <div class="leg-row">
+          <div class="leg-label">Leg 1</div>
+          <div class="leg-airline">
+            ${airline}
+            <span class="leg-airline-sub">FL ${flightNum}</span>
+          </div>
+          <div class="leg-route">
+            <div class="leg-airport">
+              <div class="leg-airport-code">${fromCode}</div>
+              <div class="leg-airport-time">${fmtTime(dep)}</div>
+            </div>
+            <div class="leg-arrow">
+              <div class="leg-arrow-line"></div>
+            </div>
+            <div class="leg-airport">
+              <div class="leg-airport-code">${toCode}</div>
+              <div class="leg-airport-time">${fmtTime(arr)}</div>
+            </div>
+          </div>
+          <div class="leg-date-col">${fmtDate(flightDate)}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  // ── Connecting flights (result set 1) ──
+  // Rows are grouped by a shared trip identifier (e.g. same connecting city pairing).
+  // Each pair of rows = one connecting itinerary (leg1 then leg2).
+  const connects = resultSets[1] || [];
+  // Group into pairs of 2
+  for (let i = 0; i < connects.length; i += 2) {
+    const leg1 = connects[i];
+    const leg2 = connects[i + 1];
+    if (!leg1) break;
+    totalCount++;
+
+    function legCard(leg, legNum, fallbackOrigin, fallbackDest) {
+      const airline   = col(leg,'Airline','airline','carrier') || '—';
+      const flightNum = col(leg,'Flight_Number','Number','flight_number','number') || '—';
+      const legDate   = col(leg,'Date','Instance_Date','instance_date','flight_date') || date;
+      const dep       = col(leg,'Dep_Time','Departure_Time','departure_time','dep_time','departs') || '';
+      const arr       = col(leg,'Arr_Time','Arrival_Time','arrival_time','arr_time','arrives') || '';
+      const fromCode  = col(leg,'Origin','origin','from','dep_airport') || fallbackOrigin;
+      const toCode    = col(leg,'Destination','destination','to','arr_airport') || fallbackDest;
+      return { airline, flightNum, legDate, dep, arr, fromCode, toCode };
+    }
+
+    const l1 = legCard(leg1, 1, origin, '');
+    const l2 = leg2 ? legCard(leg2, 2, '', dest) : null;
+    const via = l1.toCode || (l2 ? l2.fromCode : '');
+
+    html += `
+    <div class="flight-card">
+      <div class="flight-card-header">
+        <span class="flight-type-badge badge-connecting">⇄ Connecting</span>
+        <span class="flight-card-header-info">${origin} → ${via || '?'} → ${dest} · ${fmtDate(l1.legDate)}</span>
+      </div>
+      <div class="flight-legs">
+        <div class="leg-row">
+          <div class="leg-label">Leg 1</div>
+          <div class="leg-airline">
+            ${l1.airline}
+            <span class="leg-airline-sub">FL ${l1.flightNum}</span>
+          </div>
+          <div class="leg-route">
+            <div class="leg-airport">
+              <div class="leg-airport-code">${l1.fromCode}</div>
+              <div class="leg-airport-time">${fmtTime(l1.dep)}</div>
+            </div>
+            <div class="leg-arrow"><div class="leg-arrow-line"></div></div>
+            <div class="leg-airport">
+              <div class="leg-airport-code">${l1.toCode}</div>
+              <div class="leg-airport-time">${fmtTime(l1.arr)}</div>
+            </div>
+          </div>
+          <div class="leg-date-col">${fmtDate(l1.legDate)}</div>
+        </div>`;
+
+    if (l2) {
+      html += `
+        <div class="connecting-stop-label">Layover in ${via}</div>
+        <div class="leg-row">
+          <div class="leg-label">Leg 2</div>
+          <div class="leg-airline">
+            ${l2.airline}
+            <span class="leg-airline-sub">FL ${l2.flightNum}</span>
+          </div>
+          <div class="leg-route">
+            <div class="leg-airport">
+              <div class="leg-airport-code">${l2.fromCode}</div>
+              <div class="leg-airport-time">${fmtTime(l2.dep)}</div>
+            </div>
+            <div class="leg-arrow"><div class="leg-arrow-line"></div></div>
+            <div class="leg-airport">
+              <div class="leg-airport-code">${l2.toCode}</div>
+              <div class="leg-airport-time">${fmtTime(l2.arr)}</div>
+            </div>
+          </div>
+          <div class="leg-date-col">${fmtDate(l2.legDate)}</div>
+        </div>`;
+    }
+
+    html += `</div></div>`;
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+  setStatus('trip-status','success',`${totalCount} flight${totalCount !== 1 ? 's' : ''} found for ${origin} → ${dest} on ${fmtDate(date)}`);
+}
+
+async function doFlight() {
+  const num = document.getElementById('flight-number').value.trim();
+  if (!num) { setStatus('flight-status','error','Enter a flight number.'); return; }
+  setLoading('btn-flight', true);
+  setStatus('flight-status','loading','Looking up flight…');
+  document.getElementById('flight-results').innerHTML = '';
+  const data = await apiPost('/api/flight', {flight_number: num});
+  setLoading('btn-flight', false);
+  if (data.error) { setStatus('flight-status','error', data.error); return; }
+  setStatus('flight-status','success','Flight details retrieved.');
+  renderTables('flight-results', data.result_sets);
+}
+
+async function doUtilization() {
+  const start = document.getElementById('util-start').value;
+  const end   = document.getElementById('util-end').value;
+  if (!start || !end) { setStatus('util-status','error','Select both dates.'); return; }
+  setLoading('btn-util', true);
+  setStatus('util-status','loading','Generating report…');
+  document.getElementById('util-results').innerHTML = '';
+  const data = await apiPost('/api/utilization', {start_date: start, end_date: end});
+  setLoading('btn-util', false);
+  if (data.error) { setStatus('util-status','error', data.error); return; }
+  setStatus('util-status','success','Report generated.');
+  renderTables('util-results', data.result_sets);
+}
+
+async function doAvailability() {
+  const flight = document.getElementById('avail-flight').value.trim();
+  const leg    = document.getElementById('avail-leg').value.trim();
+  const date   = document.getElementById('avail-date').value;
+  if (!flight || !leg || !date) { setStatus('avail-status','error','Fill in all three fields.'); return; }
+  setLoading('btn-avail', true);
+  setStatus('avail-status','loading','Checking availability…');
+  document.getElementById('avail-results').innerHTML = '';
+  const data = await apiPost('/api/availability', {flight_number: flight, leg_number: leg, date});
+  setLoading('btn-avail', false);
+  if (data.error) { setStatus('avail-status','error', data.error); return; }
+  setStatus('avail-status','success','Availability loaded.');
+  renderTables('avail-results', data.result_sets);
+}
+
+async function doBook() {
+  const name   = document.getElementById('book-name').value.trim();
+  const phone  = document.getElementById('book-phone').value.trim();
+  const flight = document.getElementById('book-flight').value.trim();
+  const leg    = document.getElementById('book-leg').value.trim();
+  const date   = document.getElementById('book-date').value;
+  const seat   = document.getElementById('book-seat').value.trim();
+  if (!name||!phone||!flight||!leg||!date||!seat) {
+    setStatus('book-status','error','All fields are required.'); return;
+  }
+  setLoading('btn-book', true);
+  setStatus('book-status','loading','Processing booking…');
+  const data = await apiPost('/api/book', {
+    customer_name: name, phone, flight_number: flight,
+    leg_number: leg, date, seat_number: seat,
+  });
+  setLoading('btn-book', false);
+  if (data.error) { setStatus('book-status','error', data.error); return; }
+  setStatus('book-status','success', data.message);
+}
+
+async function doItinerary() {
+  const lookup = document.getElementById('itin-lookup').value.trim();
+  if (!lookup) { setStatus('itin-status','error','Enter a name or ID.'); return; }
+  setLoading('btn-itin', true);
+  setStatus('itin-status','loading','Fetching itinerary…');
+  document.getElementById('itin-results').innerHTML = '';
+  const data = await apiPost('/api/itinerary', {lookup});
+  setLoading('btn-itin', false);
+  if (data.error) { setStatus('itin-status','error', data.error); return; }
+  setStatus('itin-status','success','Itinerary retrieved.');
+  renderTables('itin-results', data.result_sets);
+}
+
+//enter-key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const active = document.querySelector('.page.active');
+  if (!active) return;
+  const id = active.id;
+  if (id==='page-trip')         doTrip();
+  else if (id==='page-flight')  doFlight();
+  else if (id==='page-utilization') doUtilization();
+  else if (id==='page-availability') doAvailability();
+  else if (id==='page-itinerary') doItinerary();
+});
+</script>
+</body>
+</html>
